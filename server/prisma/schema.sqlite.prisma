@@ -1,0 +1,74 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Task {
+  id           String        @id
+  type         String
+  language     String
+  inputCode    String        @map("input_code")
+  inputMode    String        @map("input_mode")
+  status       String        @default("PENDING")
+  docIds       Json?         @map("doc_ids")
+  retryCount   Int           @default(0) @map("retry_count")
+  promptTokens Int?          @map("prompt_tokens")
+  durationMs   Int?          @map("duration_ms")
+  errorMessage String?       @map("error_message")
+  errorCode    String?       @map("error_code")
+  createdAt    DateTime      @default(now()) @map("created_at")
+  startedAt    DateTime?     @map("started_at")
+  finishedAt   DateTime?     @map("finished_at")
+  result       TaskResult?
+
+  @@index([status])
+  @@index([createdAt])
+  @@map("task")
+}
+
+model TaskResult {
+  id           String   @id
+  taskId       String   @unique @map("task_id")
+  task         Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  rawOutput    String   @map("raw_output")
+  parsedJson   Json?    @map("parsed_json")
+  isStructured Boolean  @default(false) @map("is_structured")
+  issueCount   Int      @default(0) @map("issue_count")
+  severityHigh Int      @default(0) @map("severity_high")
+  categoryStat Json?    @map("category_stat")
+  qualityFlag  String?  @map("quality_flag")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@map("task_result")
+}
+
+model KnowledgeDoc {
+  id         String           @id
+  title      String
+  fileName   String           @map("file_name")
+  lang       String?
+  chunkCount Int              @default(0) @map("chunk_count")
+  createdAt  DateTime         @default(now()) @map("created_at")
+  chunks     KnowledgeChunk[]
+
+  @@map("knowledge_doc")
+}
+
+model KnowledgeChunk {
+  id         String       @id
+  docId      String       @map("doc_id")
+  doc        KnowledgeDoc @relation(fields: [docId], references: [id], onDelete: Cascade)
+  chunkIndex Int          @map("chunk_index")
+  content    String
+  lang       String?
+  vectorId   String?      @map("vector_id")
+  embedding  String?
+
+  @@index([docId])
+  @@index([lang])
+  @@map("knowledge_chunk")
+}

@@ -1,0 +1,77 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum TaskType { CODE_REVIEW UNIT_TEST BUG_SCAN }
+enum TaskStatus { PENDING RUNNING SUCCESS FAILED }
+
+model Task {
+  id           String     @id @db.VarChar(26)
+  type         TaskType
+  language     String     @db.VarChar(20)
+  inputCode    String     @map("input_code") @db.MediumText
+  inputMode    String     @map("input_mode") @db.VarChar(10)
+  status       TaskStatus @default(PENDING)
+  docIds       Json?      @map("doc_ids")
+  retryCount   Int        @default(0) @map("retry_count")
+  promptTokens Int?       @map("prompt_tokens")
+  durationMs   Int?       @map("duration_ms")
+  errorMessage String?    @map("error_message") @db.VarChar(500)
+  errorCode    String?    @map("error_code") @db.VarChar(20)
+  createdAt    DateTime   @default(now()) @map("created_at")
+  startedAt    DateTime?  @map("started_at")
+  finishedAt   DateTime?  @map("finished_at")
+  result       TaskResult?
+
+  @@index([status])
+  @@index([createdAt])
+  @@map("task")
+}
+
+model TaskResult {
+  id           String   @id @db.VarChar(26)
+  taskId       String   @unique @map("task_id") @db.VarChar(26)
+  task         Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  rawOutput    String   @map("raw_output") @db.Text
+  parsedJson   Json?    @map("parsed_json")
+  isStructured Boolean  @default(false) @map("is_structured")
+  issueCount   Int      @default(0) @map("issue_count")
+  severityHigh Int      @default(0) @map("severity_high")
+  categoryStat Json?    @map("category_stat")
+  qualityFlag  String?  @map("quality_flag") @db.VarChar(200)
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@map("task_result")
+}
+
+model KnowledgeDoc {
+  id         String           @id @db.VarChar(26)
+  title      String           @db.VarChar(120)
+  fileName   String           @map("file_name") @db.VarChar(200)
+  lang       String?          @db.VarChar(20)
+  chunkCount Int              @default(0) @map("chunk_count")
+  createdAt  DateTime         @default(now()) @map("created_at")
+  chunks     KnowledgeChunk[]
+
+  @@map("knowledge_doc")
+}
+
+model KnowledgeChunk {
+  id         String       @id @db.VarChar(26)
+  docId      String       @map("doc_id") @db.VarChar(26)
+  doc        KnowledgeDoc @relation(fields: [docId], references: [id], onDelete: Cascade)
+  chunkIndex Int          @map("chunk_index")
+  content    String       @db.Text
+  lang       String?      @db.VarChar(20)
+  vectorId   String?      @map("vector_id") @db.VarChar(60)
+  embedding  String?      @map("embedding") @db.Text
+
+  @@index([docId])
+  @@index([lang])
+  @@map("knowledge_chunk")
+}

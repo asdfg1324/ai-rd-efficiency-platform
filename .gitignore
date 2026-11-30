@@ -1,0 +1,29 @@
+# 依赖与构建产物
+node_modules/
+dist/
+build/
+
+# Prisma 本地库与迁移临时文件
+*.db
+*.db-journal
+server/prisma/migrations/
+
+# 环境变量（只保留 .env.example）
+.env
+.env.local
+.env.*.local
+
+# 日志与缓存
+*.log
+logs/
+coverage/
+.tmp-*/
+*.tsbuildinfo
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# 重构前的旧实现与旧数据（仅本地备份，不入库）
+client/src-react-legacy/
+server/data/
