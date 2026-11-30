@@ -31,6 +31,30 @@ V1.0 的目标不是"做一个聊天框"，而是跑通一条可回溯、可度�
 
 > `/knowledge` 是规格书 FR-09 的必要载体（上传规范是评审质量的前提），因此比原页面清单多一页。
 
+## 界面预览
+
+本地跑起来后的实际页面（截图取自 `docs/screenshots/`）。
+
+**提交任务**：粘贴区 + 任务类型 + 语言 + 规范集多选，右侧实时显示知识库文档与切片数。
+
+<img src="docs/screenshots/01-submit.png" width="880" />
+
+**任务详情（代码评审）**：11 条问题，3 高危 / 5 中危 / 3 低危，每条带行号定位、修改建议与引用到的规范原文。
+
+<img src="docs/screenshots/03-detail.png" width="880" />
+
+**任务列表**：状态筛选、问题数 + 高危数、耗时；只在存在未终态任务时轮询。
+
+<img src="docs/screenshots/02-tasks.png" width="880" />
+
+**效能看板**：4 张指标卡 + 14 天趋势折线 + 问题类型饼图 + 语言柱状图。
+
+<img src="docs/screenshots/04-dashboard.png" width="880" />
+
+**规范知识库**：上传 `.md/.txt` 自动切块向量化，评审时按语言 + 任务类型召回 Top 5。
+
+<img src="docs/screenshots/05-knowledge.png" width="880" />
+
 ## 目录结构
 
 ```
